@@ -1,0 +1,8 @@
+if (true) {
+    print "yay!";
+}
+if (false) {
+    print "yay again!";
+} else {
+    print "aw...";
+}

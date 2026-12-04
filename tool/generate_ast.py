@@ -14,6 +14,7 @@ class GenerateAst():
             "Binary     = left: Expr, operator: Token, right: Expr",
             "Grouping   = expression: Expr",
             "Literal    = value: object",
+            "Logical    = left: Expr, operator: Token, right: Expr",
             "Unary      = operator: Token, right: Expr",
             "Variable   = name: Token"
         ])
@@ -21,8 +22,11 @@ class GenerateAst():
         GenerateAst.define_ast(output_dir, "Stmt", [
             "Block      = statements: list[Stmt]",
             "Expression = expression: Expr",
+            "If         = condition: Expr, " \
+                        "then_branch: Stmt, else_branch: Stmt",
             "Print      = expression: Expr",
-            "Var        = name: Token, initializer: Expr"
+            "Var        = name: Token, initializer: Expr",
+            "While      = condition: Expr, body: Stmt"
         ])
         
     def define_ast(output_dir: str, base_name:str, types: list[str]):

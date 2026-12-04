@@ -13,6 +13,8 @@ class Expr:
 		@abstractmethod
 		def visit_literal_expr(expr: Expr.Literal): pass
 		@abstractmethod
+		def visit_logical_expr(expr: Expr.Logical): pass
+		@abstractmethod
 		def visit_unary_expr(expr: Expr.Unary): pass
 		@abstractmethod
 		def visit_variable_expr(expr: Expr.Variable): pass
@@ -50,6 +52,15 @@ class Expr:
 
 		def accept(self, visitor: Expr.Visitor):
 			return visitor.visit_literal_expr(self)
+
+	class Logical:
+		def __init__(self, left: Expr, operator: Token, right: Expr):
+			self.left = left
+			self.operator = operator
+			self.right = right
+
+		def accept(self, visitor: Expr.Visitor):
+			return visitor.visit_logical_expr(self)
 
 	class Unary:
 		def __init__(self, operator: Token, right: Expr):

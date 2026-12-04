@@ -9,9 +9,13 @@ class Stmt:
 		@abstractmethod
 		def visit_expression_stmt(stmt: Stmt.Expression): pass
 		@abstractmethod
+		def visit_if_stmt(stmt: Stmt.If): pass
+		@abstractmethod
 		def visit_print_stmt(stmt: Stmt.Print): pass
 		@abstractmethod
 		def visit_var_stmt(stmt: Stmt.Var): pass
+		@abstractmethod
+		def visit_while_stmt(stmt: Stmt.While): pass
 
 	@abstractmethod
 	def accept(vistor: Visitor): pass
@@ -30,6 +34,15 @@ class Stmt:
 		def accept(self, visitor: Stmt.Visitor):
 			return visitor.visit_expression_stmt(self)
 
+	class If:
+		def __init__(self, condition: Expr, then_branch: Stmt, else_branch: Stmt):
+			self.condition = condition
+			self.then_branch = then_branch
+			self.else_branch = else_branch
+
+		def accept(self, visitor: Stmt.Visitor):
+			return visitor.visit_if_stmt(self)
+
 	class Print:
 		def __init__(self, expression: Expr):
 			self.expression = expression
@@ -44,4 +57,12 @@ class Stmt:
 
 		def accept(self, visitor: Stmt.Visitor):
 			return visitor.visit_var_stmt(self)
+
+	class While:
+		def __init__(self, condition: Expr, body: Stmt):
+			self.condition = condition
+			self.body = body
+
+		def accept(self, visitor: Stmt.Visitor):
+			return visitor.visit_while_stmt(self)
 
