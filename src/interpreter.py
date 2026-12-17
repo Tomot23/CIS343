@@ -4,11 +4,19 @@ from scyode_token import TokenType, Token
 from environment import Environment
 from runtime_error import RuntimeError
 from error_handler import ErrorHandler
+from scyode_callable import ScyodeCallable
+from native_functions import fns
+from scyode_function import ScyodeFunction
+from Return import Return
 
 
 class Interpreter(Expr.Visitor, Stmt.Visitor):
 
-    environment = Environment()
+    globals = Environment()
+    for name, function in fns.items():
+        globals.define(name, function)
+
+    environment = globals
 
     def interpret(self, statements: list[Stmt]):
         try:
@@ -63,6 +71,24 @@ class Interpreter(Expr.Visitor, Stmt.Visitor):
 
         return None
 
+    def visit_call_expr(self, expr: Expr.Call):
+        callee = self.evaluate(expr.callee)
+
+        arguments = []
+        for argument in expr.arguments:
+            arguments.append(self.evaluate(argument))
+
+        if not isinstance(callee, ScyodeCallable):
+            raise RuntimeError(expr.paren, 
+                               "Can only call functions and classes")
+
+        if len(arguments) != callee.arity():
+            raise RuntimeError(expr.paren, 
+            f"Expected {callee.arity()} arugments but got {len(arguments)}")
+
+        return callee.call(self, arguments)
+
+
     def visit_grouping_expr(self, expr: Expr.Grouping):
         return self.evaluate(expr.expression)
 
@@ -75,7 +101,7 @@ class Interpreter(Expr.Visitor, Stmt.Visitor):
         if expr.operator.type == TokenType.OR:
             if self.is_truthy(left): return left
         else:
-            if self.is_truthy(left): return left
+            if not self.is_truthy(left): return left
 
         return self.evaluate(expr.right)
 
@@ -152,6 +178,11 @@ class Interpreter(Expr.Visitor, Stmt.Visitor):
         self.evaluate(stmt.expression)
         return None
 
+    def visit_function_stmt(self, stmt: Stmt.Function):
+        function = ScyodeFunction(stmt, self.environment)
+        self.environment.define(stmt.name.lexeme, function)
+        return None
+
     def visit_if_stmt(self, stmt: Stmt.If):
         if self.is_truthy(self.evaluate(stmt.condition)):
             self.execute(stmt.then_branch)
@@ -163,6 +194,12 @@ class Interpreter(Expr.Visitor, Stmt.Visitor):
         value = self.evaluate(stmt.expression)
         print(self.stringify(value))
         return None
+
+    def visit_return_stmt(self, stmt: Stmt.Return):
+        value = None
+        if stmt.value is not None: value = self.evaluate(stmt.value)
+
+        raise Return(value)
 
     def visit_var_stmt(self, stmt: Stmt.Var):
         value = None

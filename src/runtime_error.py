@@ -1,4 +1,6 @@
-from scyode_token import Token
+from typing import TYPE_CHECKING
+if TYPE_CHECKING:
+    from scyode_token import Token
 
 
 class RuntimeError(RuntimeError):

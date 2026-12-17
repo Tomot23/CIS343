@@ -1,4 +1,3 @@
-import sys
 from scyode_token import Token, TokenType
 from runtime_error import RuntimeError
 
@@ -24,5 +23,5 @@ class ErrorHandler:
 
     @staticmethod
     def runtime_error(error: RuntimeError):
-        print(str(error) + "\n[line " + str(error.token.line) + "]")
+        print(f"{str(error)} \n[line {str(error.token.line)}]")
         ErrorHandler.had_runtime_error = True

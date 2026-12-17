@@ -1,0 +1,24 @@
+fun is_prime(n) {
+
+    if (!is_int(n)) return "invalid input type";
+    @    ^^^^^^ 
+    @ native function, uses python's isinstance()
+
+    if (n <= 0) return "invalid integer range";
+    if (n == 1) return "one";
+
+    for (var i = 2; i * i <= n; i = i + 1) {
+        if (n % i == 0) return "composite";
+    }
+
+    return "prime";
+}
+
+print is_prime(2);
+print is_prime(1021);
+print is_prime(1023);
+print is_prime(9);
+print is_prime(3.14);
+print is_prime(0);
+print is_prime(-3);
+print is_prime("42");

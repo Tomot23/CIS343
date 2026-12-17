@@ -12,6 +12,7 @@ class GenerateAst():
         GenerateAst.define_ast(output_dir, "Expr", [
             "Assign     = name: Token, value: Expr",
             "Binary     = left: Expr, operator: Token, right: Expr",
+            "Call       = callee: Expr, paren: Token, arguments: list[Expr]",
             "Grouping   = expression: Expr",
             "Literal    = value: object",
             "Logical    = left: Expr, operator: Token, right: Expr",
@@ -22,9 +23,11 @@ class GenerateAst():
         GenerateAst.define_ast(output_dir, "Stmt", [
             "Block      = statements: list[Stmt]",
             "Expression = expression: Expr",
+            "Function   = name: Token, params: list[Token], body: list[Stmt]",
             "If         = condition: Expr, " \
                         "then_branch: Stmt, else_branch: Stmt",
             "Print      = expression: Expr",
+            "Return     = keyword: Token, value: Expr",
             "Var        = name: Token, initializer: Expr",
             "While      = condition: Expr, body: Stmt"
         ])
@@ -73,7 +76,7 @@ class GenerateAst():
             type_name = type.split("=")[0].strip()
             writer.write("\t\t@abstractmethod\n")
             writer.write(f"\t\tdef visit_{type_name.lower()}_" \
-                         f"{base_name.lower()}({base_name.lower()}: " \
+                         f"{base_name.lower()}(self, {base_name.lower()}: " \
                          f"{base_name}.{type_name}): pass\n")
 
 if __name__ == "__main__":

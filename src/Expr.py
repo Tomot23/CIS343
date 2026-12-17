@@ -5,19 +5,21 @@ from abc import ABC, abstractmethod
 class Expr:
 	class Visitor(ABC):
 		@abstractmethod
-		def visit_assign_expr(expr: Expr.Assign): pass
+		def visit_assign_expr(self, expr: Expr.Assign): pass
 		@abstractmethod
-		def visit_binary_expr(expr: Expr.Binary): pass
+		def visit_binary_expr(self, expr: Expr.Binary): pass
 		@abstractmethod
-		def visit_grouping_expr(expr: Expr.Grouping): pass
+		def visit_call_expr(self, expr: Expr.Call): pass
 		@abstractmethod
-		def visit_literal_expr(expr: Expr.Literal): pass
+		def visit_grouping_expr(self, expr: Expr.Grouping): pass
 		@abstractmethod
-		def visit_logical_expr(expr: Expr.Logical): pass
+		def visit_literal_expr(self, expr: Expr.Literal): pass
 		@abstractmethod
-		def visit_unary_expr(expr: Expr.Unary): pass
+		def visit_logical_expr(self, expr: Expr.Logical): pass
 		@abstractmethod
-		def visit_variable_expr(expr: Expr.Variable): pass
+		def visit_unary_expr(self, expr: Expr.Unary): pass
+		@abstractmethod
+		def visit_variable_expr(self, expr: Expr.Variable): pass
 
 	@abstractmethod
 	def accept(vistor: Visitor): pass
@@ -38,6 +40,15 @@ class Expr:
 
 		def accept(self, visitor: Expr.Visitor):
 			return visitor.visit_binary_expr(self)
+
+	class Call:
+		def __init__(self, callee: Expr, paren: Token, arguments: list[Expr]):
+			self.callee = callee
+			self.paren = paren
+			self.arguments = arguments
+
+		def accept(self, visitor: Expr.Visitor):
+			return visitor.visit_call_expr(self)
 
 	class Grouping:
 		def __init__(self, expression: Expr):

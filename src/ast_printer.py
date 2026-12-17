@@ -1,5 +1,4 @@
 from Expr import Expr
-from scyode_token import Token, TokenType
 
 
 class AstPrinter(Expr.Visitor):
@@ -8,11 +7,10 @@ class AstPrinter(Expr.Visitor):
         return expr.accept(self)
 
     def visit_binary_expr(self, expr: Expr.Binary):
-        return AstPrinter.parenthesize(self, expr.operator.lexeme,
-                                       expr.left, expr.right)
+        return self.parenthesize(expr.operator.lexeme, expr.left, expr.right)
 
     def visit_grouping_expr(self, expr: Expr.Grouping):
-        return AstPrinter.parenthesize(self, "group", expr.expression)
+        return self.parenthesize("group", expr.expression)
 
     @staticmethod
     def visit_literal_expr(expr: Expr.Literal):
@@ -21,7 +19,7 @@ class AstPrinter(Expr.Visitor):
         return str(expr.value)
 
     def visit_unary_expr(self, expr: Expr.Unary):
-        return AstPrinter.parenthesize(self, expr.operator.lexeme, expr.right)
+        return self.parenthesize(expr.operator.lexeme, expr.right)
 
     def parenthesize(self, name: str, *exprs: Expr):
         s = ""
